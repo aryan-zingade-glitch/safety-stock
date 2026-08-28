@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------------------
+# PROPRIETARY DATA — never commit.
+# Deny every spreadsheet by default, then re-allow only the synthetic one.
+# This is deliberately blunt: a new export dropped into this folder is ignored
+# automatically rather than needing a new rule.
+# ---------------------------------------------------------------------------
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+
+# the only data file that may ship
+!Synthetic_Build_Ready_748.xlsx
+
+# dashboard/data.{js,json} are dumps of the real workbook — regenerate locally
+# with `python dashboard/extract.py` after a real Build_Ready_*.xlsx is present.
+dashboard/data.js
+dashboard/data.json
+
+# build artifacts / local runtime
+work/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.pdf
+slide-*.png
+page-*.png
+streamlit.log
+
+# editor
+.vscode/
+.idea/
+.DS_Store

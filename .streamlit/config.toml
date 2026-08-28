@@ -1,0 +1,13 @@
+[theme]
+# Config.toml holds the LIGHT palette. Dark mode is applied at runtime by
+# inject_css() when the top-right toggle is on. Keeping the base palette light
+# keeps dropdown popovers / date pickers legible in both modes.
+base                     = "light"
+primaryColor             = "#0A0A0A"
+backgroundColor          = "#F5F1EC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor                = "#0A0A0A"
+font                     = "sans serif"
+
+[browser]
+gatherUsageStats = false

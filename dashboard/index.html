@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Safety Stock Dashboard — 748 A-class parts</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">SS</span>
+      <div class="brand-text">
+        <h1>Safety Stock Working &mdash; 2026</h1>
+        <p id="subtitle">748 A-class parts &middot; delivered vs booked, 12-month history</p>
+      </div>
+    </div>
+    <div class="topbar-stats" id="topStats"></div>
+  </header>
+
+  <section class="controls">
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search item code or description…" autocomplete="off" />
+    </div>
+    <select id="fBrand" class="filter"></select>
+    <select id="fGroup" class="filter"></select>
+    <select id="fItemGroup" class="filter"></select>
+    <select id="fStatus" class="filter">
+      <option value="">All statuses</option>
+      <option value="below">Below reorder</option>
+      <option value="belowss">Below safety stock</option>
+      <option value="ok">Healthy</option>
+    </select>
+    <button id="clearFilters" class="btn-ghost" type="button">Reset</button>
+    <span class="result-count" id="resultCount"></span>
+  </section>
+
+  <main class="grid-wrap">
+    <table class="grid" id="grid">
+      <thead id="gridHead"></thead>
+      <tbody id="gridBody"></tbody>
+    </table>
+    <div id="emptyState" class="empty" hidden>No parts match your filters.</div>
+  </main>
+
+  <footer class="footer">
+    <span id="footNote"></span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

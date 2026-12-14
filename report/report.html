@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safety Stock Dashboard — Project Report</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm; }
+  :root {
+    --coral: #F27C6E;
+    --coral-tint: #FDEEEC;
+    --ink: #1D1B1B;
+    --muted: #6B6463;
+    --line: #E6E1E0;
+    --soft: #F7F5F4;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: var(--ink); background: #fff;
+         font: 10.5pt/1.55 "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  p { margin: 0 0 8pt; }
+  strong { font-weight: 600; }
+
+  /* cover */
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: space-between;
+           page-break-after: always; }
+  .cover .bar { height: 5px; width: 64px; background: var(--coral); border-radius: 3px; margin-bottom: 18pt; }
+  .cover .kicker { font-size: 10pt; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .cover h1 { font-size: 30pt; line-height: 1.12; margin: 10pt 0 10pt; letter-spacing: -.01em; }
+  .cover .sub { font-size: 13pt; color: var(--muted); max-width: 120mm; }
+  .cover dl { display: grid; grid-template-columns: 34mm 1fr; gap: 6pt 0; margin: 0; font-size: 11pt; }
+  .cover dt { color: var(--muted); }
+  .cover dd { margin: 0; font-weight: 600; }
+  .cover .foot { border-top: 1px solid var(--line); padding-top: 10pt; font-size: 9pt; color: var(--muted); }
+
+  /* contents */
+  .toc { page-break-after: always; }
+  .toc h2 { margin-top: 0; }
+  .toc ol { list-style: none; padding: 0; margin: 0; counter-reset: none; }
+  .toc li { display: flex; gap: 10pt; padding: 6pt 0; border-bottom: 1px solid var(--line); font-size: 11pt; }
+  .toc li span { width: 18pt; color: var(--coral); font-weight: 600; }
+
+  /* headings */
+  h2 { font-size: 16pt; margin: 22pt 0 8pt; padding-left: 10pt; border-left: 3px solid var(--coral);
+       line-height: 1.25; page-break-after: avoid; }
+  h2 .n { color: var(--muted); font-weight: 500; margin-right: 6pt; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 5pt; page-break-after: avoid; }
+  section.brk { page-break-before: always; }
+  section.brk > h2:first-child { margin-top: 0; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 9.5pt; page-break-inside: avoid; }
+  th { text-align: left; font-weight: 600; padding: 5pt 7pt; border-bottom: 1.5px solid var(--coral); }
+  td { padding: 5pt 7pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.hl td { background: var(--coral-tint); }
+
+  /* formulas */
+  .formula { margin: 8pt 0 10pt; padding: 8pt 12pt; background: var(--soft); border-radius: 6px;
+             font: italic 12pt/1.4 "Cambria Math", Cambria, "Times New Roman", serif; text-align: center; }
+  .formula .up { font-style: normal; }
+
+  /* code */
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: var(--soft);
+         padding: 1px 4px; border-radius: 3px; }
+  pre { margin: 6pt 0 12pt; padding: 9pt 12pt; background: var(--soft); border-left: 3px solid var(--coral);
+        border-radius: 0 6px 6px 0; overflow: hidden; page-break-inside: avoid; }
+  pre code { background: none; padding: 0; font-size: 8.6pt; line-height: 1.4; white-space: pre; }
+  pre .c { color: #8A8180; }
+  pre .k { color: #A8463B; font-weight: 600; }
+  pre .s { color: #3C6E47; }
+
+  /* figures */
+  figure { margin: 10pt 0 14pt; page-break-inside: avoid; }
+  figure img, figure svg { width: 100%; display: block; border: 1px solid var(--line); border-radius: 6px; }
+  figcaption { font-size: 9pt; color: var(--muted); margin-top: 5pt; }
+  figcaption b { color: var(--coral); font-weight: 600; }
+
+  ol.plain { padding-left: 16pt; margin: 0 0 8pt; }
+  ol.plain li { margin-bottom: 3pt; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div>
+    <div class="bar"></div>
+    <div class="kicker">Project report</div>
+    <h1>Safety Stock Dashboard</h1>
+    <div class="sub">An EMA-based safety stock and reorder planner for 748 fast-moving (A-class) spare parts</div>
+  </div>
+  <dl>
+    <dt>Submitted by</dt><dd>Aryan Zingade</dd>
+    <dt>Date</dt><dd>16 October 2026</dd>
+    <dt>Tools</dt><dd>Python, Streamlit, pandas, NumPy, Plotly</dd>
+  </dl>
+  <div class="foot">All figures in this report come from a synthetic dataset generated for demonstration. No confidential company data is disclosed.</div>
+</div>
+
+<!-- CONTENTS -->
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><span>—</span>Abstract</li>
+    <li><span>1</span>Introduction and problem statement</li>
+    <li><span>2</span>Objectives</li>
+    <li><span>3</span>Data</li>
+    <li><span>4</span>Methodology</li>
+    <li><span>5</span>System design and implementation</li>
+    <li><span>6</span>Key code</li>
+    <li><span>7</span>Dashboard features</li>
+    <li><span>8</span>Results and observations</li>
+    <li><span>9</span>Limitations and future work</li>
+    <li><span>10</span>Conclusion</li>
+    <li><span>11</span>References</li>
+  </ol>
+</div>
+
+<!-- ABSTRACT -->
+<h2>Abstract</h2>
+<p>This project built an interactive inventory-planning dashboard that sets safety stock and reorder points for 748 fast-moving (A-class) spare parts. It forecasts next month's demand with an exponential moving average (EMA) of customer orders. It then sizes safety stock as Z × σ × √(lead time) and checks each part's stock position against both thresholds.</p>
+<p>The dashboard is written in Python with Streamlit and Plotly. Every figure can be traced: selecting a part shows the month-by-month arithmetic behind its forecast. On the demonstration dataset at a 95% service level, 346 parts (46.3%) sit below safety stock, 133 (17.8%) sit below their reorder point, and 269 (36.0%) are healthy. The suggested purchase to restore all parts to their reorder points comes to ₹87.05 crore across 479 parts.</p>
+
+<h2><span class="n">1</span>Introduction and problem statement</h2>
+<p>A spare-parts distributor must keep enough stock to fill customer orders without tying up cash in excess inventory. Demand for fast-moving parts is volatile: in the dataset the median part's monthly orders vary by about 98% of their mean. Replenishment also takes time, with lead times of 1 to 3 months.</p>
+<p>Safety stock is the buffer that covers demand above the forecast during that lead time. Set it too low and orders go unfilled; set it too high and working capital is locked in slow stock. Planners therefore need one view that shows, part by part, whether stock is enough and how each target was derived.</p>
+<p>The problem this project addresses is: <strong>for each A-class part, how much buffer stock is needed to reach a target service level, when should it be reordered, and how much should be bought?</strong></p>
+
+<h2><span class="n">2</span>Objectives</h2>
+<ol class="plain">
+  <li>Forecast next month's demand for each of the 748 A-class parts from 12 months of customer orders.</li>
+  <li>Compute safety stock and reorder point per part for a chosen service level and lead time.</li>
+  <li>Classify each part as below safety stock, below reorder point, or healthy, using its current stock position.</li>
+  <li>Recommend a purchase quantity, rounded up to the minimum order quantity (MOQ), and its value in rupees.</li>
+  <li>Let the planner change the smoothing length N and service factor Z and see every result update at once.</li>
+  <li>Make every number traceable, so a user can check the arithmetic behind any part.</li>
+</ol>
+
+<h2><span class="n">3</span>Data</h2>
+<p>All results in this report come from a synthetic dataset, <code>Synthetic_Build_Ready_748.xlsx</code>, so no confidential company data is disclosed. It is generated by <code>make_synthetic_data.py</code> to match the shape of the real export: same 39-column layout, similar demand levels, volatility and stock positions. Item codes, brands, quantities and prices are all random. The ERP exports used during the work (monthly stock files for Jul 2025 to Jul 2026, consumption, order book, warehouse journal, BOM and item master) stay out of the report and out of version control.</p>
+<p>The dataset covers 748 parts across 37 brands, 15 product groups and 9 item groups, with 12 months of history (Jul 2025 to Jun 2026).</p>
+<table>
+  <thead><tr><th>Field</th><th>Meaning</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td>Booked orders (12 months)</td><td>Units customers ordered each month</td><td>Forecast and σ</td></tr>
+    <tr><td>Delivered (12 months)</td><td>Units actually delivered each month</td><td>Fill rate</td></tr>
+    <tr><td>Lead time (months)</td><td>Supplier replenishment time, 1 to 3 months (652 parts at 2)</td><td>Safety stock and reorder point</td></tr>
+    <tr><td>On hand, On order, PSO</td><td>Stock in the warehouse, stock already ordered, pending sales orders</td><td>Stock position</td></tr>
+    <tr><td>MOQ</td><td>Minimum order quantity</td><td>Rounding the purchase</td></tr>
+    <tr><td>Unit price (₹)</td><td>Cost per unit</td><td>Purchase value</td></tr>
+    <tr><td>AOP / 12</td><td>Annual operating plan divided by 12</td><td>Forecast vs plan</td></tr>
+    <tr><td>Brand, product group, item group</td><td>Classification</td><td>Filters</td></tr>
+  </tbody>
+</table>
+<p>Key properties of the synthetic data: median demand about 242 units per month, median σ about 232 units, and an overall fill rate (delivered ÷ ordered) of 88.1%.</p>
+
+<section>
+<h2><span class="n">4</span>Methodology</h2>
+<p>The model runs in five steps for every part: forecast, measure volatility, size safety stock, set the reorder point, then compare with the stock position.</p>
+
+<h3>4.1 Demand forecast: exponential moving average</h3>
+<p>Next month's forecast is an EMA of the 12 monthly booked orders O. Each month updates the forecast F:</p>
+<div class="formula">F<sub>t</sub> = α · O<sub>t</sub> + (1 − α) · F<sub>t−1</sub>,&nbsp;&nbsp;&nbsp;&nbsp; α = 2 / (N + 1)</div>
+<p>With the default N = 12, α = 15.38%. The latest month carries 15.38% of the weight, the month before 13.02%, then 11.02%, and each older month 0.846 times the next. The recursion starts from a seed F<sub>0</sub> equal to the mean of the first 6 months; that seed holds the remaining 13.4% of the weight. EMA was chosen because it reacts to recent demand while still smoothing one-off spikes.</p>
+
+<h3>4.2 Demand volatility</h3>
+<p>σ is the sample standard deviation of the 12 monthly orders. The coefficient of variation (shown as "Variance %") is σ ÷ forecast.</p>
+
+<h3>4.3 Safety stock</h3>
+<div class="formula">SS = Z · σ · √L</div>
+<p>L is the lead time in months. Z is the service factor: Z = 1.645 gives about a 95% chance of not running out during the lead time, assuming roughly normal demand. Variability over L independent months grows with √L, not L.</p>
+
+<h3>4.4 Reorder point</h3>
+<div class="formula">ROP = F · L + SS</div>
+<p>This is the expected demand during the lead time plus the buffer.</p>
+
+<h3>4.5 Stock position, status and purchase</h3>
+<div class="formula"><span class="up">Position = On hand + On order − PSO</span></div>
+<p>Each part gets one status:</p>
+<table>
+  <thead><tr><th>Status</th><th>Rule</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Below safety</td><td>Position &lt; SS</td><td>Buffer already used; stock-out risk is high</td></tr>
+    <tr><td>Below reorder</td><td>SS ≤ Position &lt; ROP</td><td>Time to place an order</td></tr>
+    <tr><td>Healthy</td><td>Position ≥ ROP</td><td>No action needed</td></tr>
+  </tbody>
+</table>
+<p>When the position is below the reorder point, the suggested purchase is the gap, ROP − Position, rounded up to the next multiple of the MOQ. Its value is that quantity × unit price.</p>
+</section>
+
+<section>
+<h2><span class="n">5</span>System design and implementation</h2>
+<p>The application is a single Python file, <code>streamlit_app.py</code> (about 960 lines), that loads the workbook, runs the model and draws the interface.</p>
+<figure>
+<svg viewBox="0 0 760 484" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" role="img" aria-label="System architecture">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#A9A3A2"/></marker></defs>
+  <text x="24" y="30" font-size="15" font-weight="600" fill="#1D1B1B">One workbook feeds a cached model that reruns whenever N or Z changes</text>
+  <g fill="none" stroke="#A9A3A2" stroke-width="1.25">
+    <path d="M194 124V164" marker-end="url(#ar)"/><path d="M194 236V276" marker-end="url(#ar)"/><path d="M194 348V388" marker-end="url(#ar)"/>
+    <path d="M436 88H364" marker-end="url(#ar)"/><path d="M436 312H364" marker-end="url(#ar)"/><path d="M436 424H364" marker-end="url(#ar)"/>
+  </g>
+  <g stroke="#CFC9C8" stroke-width="1.25" fill="none">
+    <rect x="24" y="52" width="340" height="72" rx="8"/><rect x="24" y="164" width="340" height="72" rx="8"/>
+    <rect x="24" y="388" width="340" height="72" rx="8"/>
+    <rect x="436" y="52" width="300" height="72" rx="8"/><rect x="436" y="276" width="300" height="72" rx="8"/><rect x="436" y="388" width="300" height="72" rx="8"/>
+  </g>
+  <rect x="24" y="276" width="340" height="72" rx="8" fill="#FDEEEC" stroke="#F27C6E" stroke-width="2"/>
+  <g fill="#1D1B1B" font-size="13" font-weight="600">
+    <text x="40" y="76">Excel workbook</text><text x="40" y="188">Data loader</text><text x="40" y="300">Model engine</text><text x="40" y="412">Dashboard interface</text>
+    <text x="452" y="76">Synthetic data generator</text><text x="452" y="300">Sidebar parameters</text><text x="452" y="412">Filter bar</text>
+  </g>
+  <g fill="#6B6463">
+    <text x="40" y="96">Synthetic_Build_Ready_748.xlsx</text><text x="40" y="112">sheet Build Ready, 748 parts x 39 columns</text>
+    <text x="40" y="208">load_rows() reads each part with openpyxl</text><text x="40" y="224">result cached with st.cache_data</text>
+    <text x="40" y="432">KPI tiles, demand trend, stock-health donut,</text><text x="40" y="448">parts table, selected-part calculation trace</text>
+    <text x="452" y="96">make_synthetic_data.py</text><text x="452" y="112">writes the demo workbook</text>
+    <text x="452" y="320">N slider 3 to 24, Z slider 0 to 3</text><text x="452" y="336">any change reruns the model</text>
+    <text x="452" y="432">brand, product group, item group,</text><text x="452" y="448">status and free-text search</text>
+  </g>
+  <g fill="#1D1B1B"><text x="40" y="320">build(N, Z): EMA forecast, sigma, safety stock,</text><text x="40" y="336">reorder point, status, suggested purchase</text></g>
+</svg>
+<figcaption><b>Figure 1.</b> System architecture: four stages and three inputs.</figcaption>
+</figure>
+<p>The model is cached per (N, Z) pair, so moving a slider recomputes all 748 parts once; filters then only select from the cached results.</p>
+<table>
+  <thead><tr><th>Layer</th><th>Technology</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td>Language</td><td>Python 3</td><td>All logic</td></tr>
+    <tr><td>Web framework</td><td>Streamlit 1.36+</td><td>Page layout, widgets, caching, local web server</td></tr>
+    <tr><td>Data handling</td><td>pandas, NumPy</td><td>Parts table, EMA and σ calculations</td></tr>
+    <tr><td>Excel input</td><td>openpyxl</td><td>Reads the Build Ready sheet</td></tr>
+    <tr><td>Charts</td><td>Plotly</td><td>Interactive trend, donut, forecast and weight charts</td></tr>
+  </tbody>
+</table>
+<p>The app runs with <code>streamlit run streamlit_app.py</code> and can be deployed to Streamlit Community Cloud or any Docker host. To use real data, only the <code>DATA_FILE</code> path needs to change, provided the workbook keeps the same 39-column layout.</p>
+</section>
+
+<section>
+<h2><span class="n">6</span>Key code</h2>
+<p>The snippets below are taken from <code>streamlit_app.py</code> and carry the whole model. Comments are shortened.</p>
+
+<h3>6.1 EMA forecast</h3>
+<p>The recursion returns the forecast before each month, the level after it, and the projection for next month.</p>
+<pre><code><span class="k">def</span> ema_path(series, alpha, seed):
+    f = seed
+    pre, post = [], []
+    <span class="k">for</span> o <span class="k">in</span> series:
+        pre.append(f)                      <span class="c"># forecast before seeing this month</span>
+        f = alpha * o + (1 - alpha) * f    <span class="c"># F_t = a*O_t + (1-a)*F_(t-1)</span>
+        post.append(f)
+    <span class="k">return</span> pre, post, f                    <span class="c"># f = projection for next month</span></code></pre>
+
+<h3>6.2 Safety stock, reorder point and status</h3>
+<p>For each part, <code>build()</code> applies the formulas from the Methodology section. The result is cached per (N, Z) pair.</p>
+<pre><code>@st.cache_data(show_spinner=<span class="k">False</span>)
+<span class="k">def</span> build(path, N, Z):
+    rows, note = load_rows(path)
+    alpha = 2.0 / (N + 1)
+    <span class="k">for</span> r <span class="k">in</span> rows:
+        b = r[<span class="s">"booked"</span>]                                   <span class="c"># 12 months of orders</span>
+        seed = float(np.mean(b[:SEED_MONTHS]))            <span class="c"># F0 = mean of first 6 months</span>
+        pre, post, forecast = ema_path(b, alpha, seed)
+        sigma = float(np.std(b, ddof=1))                  <span class="c"># sample std dev</span>
+        lead = r[<span class="s">"leadTime"</span>]
+        safety = Z * sigma * math.sqrt(max(lead, 0))      <span class="c"># SS = Z * sigma * sqrt(L)</span>
+        reorder = forecast * lead + safety                <span class="c"># ROP = F * L + SS</span>
+        status = (<span class="s">"belowss"</span> <span class="k">if</span> r[<span class="s">"position"</span>] &lt; safety
+                  <span class="k">else</span> <span class="s">"below"</span> <span class="k">if</span> r[<span class="s">"position"</span>] &lt; reorder <span class="k">else</span> <span class="s">"ok"</span>)
+        ...</code></pre>
+
+<h3>6.3 Suggested purchase</h3>
+<p>The gap to the reorder point is rounded up to a whole number of MOQ lots.</p>
+<pre><code>gap = reorder - r[<span class="s">"position"</span>]
+moq = r[<span class="s">"moq"</span>] <span class="k">or</span> 1
+purchase_units = math.ceil(gap / moq) * moq <span class="k">if</span> gap &gt; 0 <span class="k">else</span> 0
+purchase_value = purchase_units * r[<span class="s">"unitPrice"</span>]</code></pre>
+
+<h3>6.4 Live parameters</h3>
+<p>The sliders feed <code>build()</code> directly, and the implied service level comes from the normal distribution.</p>
+<pre><code>N = st.slider(<span class="s">"Smoothing length N  (α = 2/(N+1))"</span>, 3, 24, DEFAULT_N)
+Z = st.slider(<span class="s">"Service factor Z"</span>, 0.0, 3.0, DEFAULT_Z, 0.005)
+service_level = 0.5 * (1 + math.erf(Z / math.sqrt(2)))   <span class="c"># Φ(Z)</span>
+recs, note, alpha = build(DATA_FILE, N, Z)</code></pre>
+</section>
+
+<section class="brk">
+<h2><span class="n">7</span>Dashboard features</h2>
+<p>The dashboard is a single page in three sections, reached from the sidebar: Overview, Parts and Selected part. It runs locally at <code>http://localhost:8501</code>.</p>
+<figure>
+  <img src="dash_overview.png" alt="Dashboard overview">
+  <figcaption><b>Figure 2.</b> Overview: model parameters in the sidebar, filter bar, KPI tiles, demand trend and stock health.</figcaption>
+</figure>
+<figure>
+  <img src="dash_selected.png" alt="Selected part detail">
+  <figcaption><b>Figure 3.</b> Selected part: a part below safety stock, with its forecast, buffer, reorder point and the EMA projection for Jul 2026.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Area</th><th>What it shows</th><th>What the user can do</th></tr></thead>
+  <tbody>
+    <tr><td>Sidebar</td><td>Model parameters with plain-language explanations</td><td>Move the N slider (3 to 24) and the Z slider (0 to 3); the implied service level is shown live</td></tr>
+    <tr><td>Filter bar</td><td>Brand, product group, item group, status, free-text search</td><td>Narrow every tile, chart and table to a subset of parts; choose table columns; reset</td></tr>
+    <tr><td>KPI tiles</td><td>Parts below safety, parts below reorder, fill rate, suggested purchase in ₹</td><td>Read the portfolio's health at a glance</td></tr>
+    <tr><td>Demand trend</td><td>Monthly ordered vs delivered units across the parts in view</td><td>Spot demand peaks and delivery shortfalls</td></tr>
+    <tr><td>Stock health</td><td>Donut chart of the three status groups with counts and shares</td><td>See the split between at-risk and healthy parts</td></tr>
+    <tr><td>Parts table</td><td>Forecast, σ, variance %, lead time, safety stock, reorder point, position and status per part</td><td>Sort, scan, and select a row</td></tr>
+    <tr><td>Selected part: summary</td><td>Forecast, safety stock, reorder point, position, purchase value, forecast vs plan, delivered vs ordered, customer fill</td><td>Judge one part in detail</td></tr>
+    <tr><td>Ordered vs forecast tab</td><td>Orders, deliveries, EMA line, ±σ band and next-month projection</td><td>Switch bars or line; overlay total consumption and AOP/12</td></tr>
+    <tr><td>The arithmetic tab</td><td>Each month's order and how many units it contributes to the forecast</td><td>Verify the forecast by hand</td></tr>
+    <tr><td>EMA month by month tab</td><td>The weight each month carries, newest to oldest</td><td>See why recent months matter most</td></tr>
+  </tbody>
+</table>
+<p>A light and dark theme switch sits in the top-right corner. The colour palette uses a five-step red scale; status colours are always paired with a text label, so the dashboard does not rely on colour alone.</p>
+</section>
+
+<section class="brk">
+<h2><span class="n">8</span>Results and observations</h2>
+<p>At the default settings (N = 12, Z = 1.645, about 95% service), almost two thirds of the parts need action. The figures below are for the synthetic dataset.</p>
+<table>
+  <thead><tr><th>Measure</th><th class="num">Value</th></tr></thead>
+  <tbody>
+    <tr><td>Parts below safety stock</td><td class="num">346 (46.3%)</td></tr>
+    <tr><td>Parts below reorder point</td><td class="num">133 (17.8%)</td></tr>
+    <tr><td>Healthy parts</td><td class="num">269 (36.0%)</td></tr>
+    <tr><td>Parts needing a purchase</td><td class="num">479</td></tr>
+    <tr><td>Suggested purchase value</td><td class="num">₹87.05 crore</td></tr>
+    <tr><td>Total safety stock held</td><td class="num">16.6 lakh units, worth ₹35.98 crore</td></tr>
+    <tr><td>Fill rate, delivered ÷ ordered, 12 months</td><td class="num">88.1%</td></tr>
+  </tbody>
+</table>
+<p><strong>Service level drives cost.</strong> Raising the service target increases both the buffer and the number of parts flagged:</p>
+<table>
+  <thead><tr><th class="num">Z</th><th class="num">Service level</th><th class="num">Safety stock value (₹ crore)</th><th class="num">Parts below safety</th><th class="num">Suggested purchase (₹ crore)</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1.282</td><td class="num">90%</td><td class="num">28.04</td><td class="num">300</td><td class="num">81.42</td></tr>
+    <tr class="hl"><td class="num">1.645</td><td class="num">95%</td><td class="num">35.98</td><td class="num">346</td><td class="num">87.05</td></tr>
+    <tr><td class="num">2.054</td><td class="num">98%</td><td class="num">44.92</td><td class="num">390</td><td class="num">93.00</td></tr>
+    <tr><td class="num">2.326</td><td class="num">99%</td><td class="num">50.87</td><td class="num">421</td><td class="num">98.18</td></tr>
+  </tbody>
+</table>
+<p>Moving from 95% to 99% service raises the safety stock value by 41%. The last few points of service are the most expensive. (The highlighted row is the default setting.)</p>
+<p><strong>The smoothing length matters less.</strong> Changing N from 3 to 24 moved the below-reorder count only between 119 and 133 parts, and the purchase value between ₹85.4 and ₹87.1 crore. Safety stock does not depend on N at all, because σ is measured on the raw orders, so the below-safety count stays at 346.</p>
+<p><strong>Demand is highly volatile.</strong> The median part's σ (232 units) is almost equal to its monthly forecast (242 units). That volatility, not the forecast level, is the main driver of the large buffers.</p>
+<p><strong>Deliveries lag orders.</strong> Across the year, 88.1% of ordered units were delivered. Total monthly orders peaked at about 8.2 lakh units in Feb 2026, when deliveries were 5.7 lakh.</p>
+</section>
+
+<section>
+<h2><span class="n">9</span>Limitations and future work</h2>
+<table>
+  <thead><tr><th>Limitation</th><th>Effect</th><th>Possible improvement</th></tr></thead>
+  <tbody>
+    <tr><td>Lead time is treated as fixed</td><td>Supplier delays are not buffered, so safety stock may be too low</td><td>Use SS = Z × √(Lσ² + F²σ<sub>L</sub>²) to include lead-time variability</td></tr>
+    <tr><td>σ is measured around the mean, not the forecast</td><td>It overstates error when demand trends</td><td>Measure σ on forecast errors (actual − forecast)</td></tr>
+    <tr><td>Normal demand is assumed</td><td>Intermittent parts with many zero months are poorly modelled</td><td>Use Croston's method or a Poisson or gamma model for lumpy parts</td></tr>
+    <tr><td>Only 12 months of history</td><td>Seasonality cannot be estimated reliably</td><td>Add a seasonal model, such as Holt-Winters, once 24+ months exist</td></tr>
+    <tr><td>One service level for all parts</td><td>High-value and low-value parts are treated alike</td><td>Set Z by ABC or XYZ class, or by part criticality</td></tr>
+    <tr><td>No backtesting</td><td>Forecast accuracy is not measured</td><td>Report MAPE or bias per part on a hold-out period</td></tr>
+    <tr><td>Results use synthetic data</td><td>Figures illustrate the method, not the company's real position</td><td>Re-run on live ERP exports with the same 39-column layout</td></tr>
+  </tbody>
+</table>
+<p>The app is also a single user tool with a file input. A next step is a scheduled data refresh from the ERP and an export of the purchase list.</p>
+
+<h2><span class="n">10</span>Conclusion</h2>
+<p>The project delivers a working, transparent safety-stock planner for 748 A-class parts. It combines an EMA forecast with a standard safety-stock formula and turns the result into a clear status and a purchase recommendation for every part.</p>
+<p>The analysis shows that demand volatility, not the forecast level, drives the buffer, and that each extra point of service costs more than the last. Because every number can be traced back to its monthly inputs, planners can check and trust the recommendations rather than treat them as a black box.</p>
+
+<h2><span class="n">11</span>References</h2>
+<ol class="plain">
+  <li>Silver, E. A., Pyke, D. F. and Thomas, D. J. (2017). <em>Inventory and Production Management in Supply Chains</em>, 4th ed. CRC Press.</li>
+  <li>Chopra, S. and Meindl, P. (2016). <em>Supply Chain Management: Strategy, Planning, and Operation</em>, 6th ed. Pearson.</li>
+  <li>Hyndman, R. J. and Athanasopoulos, G. (2021). <em>Forecasting: Principles and Practice</em>, 3rd ed. OTexts. https://otexts.com/fpp3/</li>
+  <li>Croston, J. D. (1972). Forecasting and stock control for intermittent demands. <em>Operational Research Quarterly</em>, 23(3), 289–303.</li>
+  <li>Streamlit documentation. https://docs.streamlit.io/</li>
+  <li>Plotly Python documentation. https://plotly.com/python/</li>
+</ol>
+</section>
+
+</body>
+</html>

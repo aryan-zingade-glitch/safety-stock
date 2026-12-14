@@ -1,13 +1,17 @@
 [theme]
-# Config.toml holds the LIGHT palette. Dark mode is applied at runtime by
-# inject_css() when the top-right toggle is on. Keeping the base palette light
-# keeps dropdown popovers / date pickers legible in both modes.
-base                     = "light"
-primaryColor             = "#0A0A0A"
-backgroundColor          = "#F5F1EC"
-secondaryBackgroundColor = "#FFFFFF"
-textColor                = "#0A0A0A"
-font                     = "sans serif"
+# Config.toml holds the LIGHT palette. Dark mode is sent per session at runtime
+# by sync_streamlit_theme() (ST_DARK_THEME in streamlit_app.py) when the Dark
+# switch is on, so widgets, dropdowns and the parts grid go dark too.
+# primaryColor is RED_5 from the app's red ramp (toggles, sliders, selection).
+base                           = "light"
+primaryColor                   = "#C00000"
+backgroundColor                = "#FFFFFF"
+secondaryBackgroundColor       = "#FBF6F6"
+textColor                      = "#1F1416"
+borderColor                    = "#EFE4E4"
+dataframeBorderColor           = "#EFE4E4"
+dataframeHeaderBackgroundColor = "#FBF6F6"
+font                           = "sans serif"
 
 [browser]
 gatherUsageStats = false
